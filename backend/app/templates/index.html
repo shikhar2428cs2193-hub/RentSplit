@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentSplit — Flatmate Expense Splitter</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #38bdf8;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #13233f 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #04131c;
+    }
+
+    .brand h1 { font-size: 20px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .pill strong { color: var(--primary); }
+
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #032217;
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #273549; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 17px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .positive { color: var(--primary); }
+    .negative { color: #f87171; }
+    .neutral { color: var(--info); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #032217;
+      border-color: var(--primary);
+    }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+
+    .list-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--info);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .invite-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px dashed var(--primary);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 15px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      max-width: 360px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.ok { background: #065f46; color: #ecfdf5; border: 1px solid #10b981; }
+    .toast.err { background: #7f1d1d; color: #fef2f2; border: 1px solid #ef4444; }
+
+    .hidden { display: none !important; }
+    .empty { color: var(--muted); font-size: 14px; padding: 14px 0; text-align: center; }
+
+    .auth-wrap { max-width: 460px; margin: 30px auto; }
+    .split-row { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    a.link { color: var(--info); text-decoration: none; font-size: 12px; }
+    a.link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">RS</div>
+        <div>
+          <h1>RentSplit</h1>
+          <p>Flatmate Expense &amp; Debt Splitter</p>
+        </div>
+      </div>
+      <div class="user-bar" id="userBar">
+        <span class="pill" id="apiStatus">Checking API...</span>
+        <div id="authUserControls" class="hidden" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span class="pill">Hi, <strong id="userNameBadge"></strong></span>
+          <button class="btn-secondary" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- AUTH VIEW -->
+    <section id="authSection" class="auth-wrap">
+      <div class="card">
+        <div class="tabs" style="margin-bottom:16px;">
+          <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+          <button class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <div id="authErrorBox" class="hidden" style="margin-bottom:14px; padding:10px 12px; border-radius:10px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.45); color:#fecaca; font-size:13px;"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Minimum 6 characters" required />
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%;">Login to RentSplit</button>
+        </form>
+
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="Rahul Sharma" required />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="regEmail" placeholder="rahul@example.com" required />
+          </div>
+          <div class="field">
+            <label>Phone (optional)</label>
+            <input type="text" id="regPhone" placeholder="9876543210" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%;">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- NO FLAT VIEW -->
+    <section id="noFlatSection" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Create a New Flat</h2>
+          <form onsubmit="handleCreateFlat(event)">
+            <div class="field">
+              <label>Flat Name</label>
+              <input type="text" id="newFlatName" placeholder="e.g., Flat 302 Koramangala" required />
+            </div>
+            <button class="btn-primary" type="submit">Create Flat</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Join Existing Flat</h2>
+          <form onsubmit="handleJoinFlat(event)">
+            <div class="field">
+              <label>6-Character Invite Code</label>
+              <input type="text" id="joinInviteCode" placeholder="e.g., AB4X9K" style="text-transform:uppercase;" required />
+            </div>
+            <button class="btn-primary" type="submit">Join Flat</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="dashboardSection" class="hidden">
+      <div class="card" style="margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">ACTIVE FLAT</div>
+          <div style="font-size:22px; font-weight:700;" id="flatNameTitle">-</div>
+          <div class="item-meta">Members: <span id="flatMemberCount">0</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span>Invite Code:</span>
+          <span class="invite-box" id="flatInviteCode">------</span>
+          <button class="btn-secondary" onclick="copyInviteCode()">Copy</button>
+          <button class="btn-danger" onclick="handleLeaveFlat()">Leave Flat</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">Your Net Balance</div>
+          <div class="stat-val" id="myBalanceVal">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Flat Expenses</div>
+          <div class="stat-val neutral" id="totalExpensesVal">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Transfers</div>
+          <div class="stat-val" id="pendingTransfersCount">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchDashTab('expenses', this)">Expenses</button>
+        <button class="tab-btn" onclick="switchDashTab('balances', this)">Balances &amp; Settle Up</button>
+        <button class="tab-btn" onclick="switchDashTab('members', this)">Members</button>
+      </div>
+
+      <!-- TAB: EXPENSES -->
+      <div id="tabExpenses" class="grid-2">
+        <div class="card">
+          <h2>Add Expense</h2>
+          <form onsubmit="handleAddExpense(event)">
+            <div class="field">
+              <label>Title</label>
+              <input type="text" id="expTitle" placeholder="e.g., Monthly Rent / WiFi / Groceries" required />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="field">
+                <label>Amount (₹)</label>
+                <input type="number" step="0.01" min="0.01" id="expAmount" placeholder="1200" required />
+              </div>
+              <div class="field">
+                <label>Category</label>
+                <select id="expCategory">
+                  <option value="rent">Rent</option>
+                  <option value="groceries">Groceries</option>
+                  <option value="electricity">Electricity</option>
+                  <option value="wifi">WiFi</option>
+                  <option value="food">Food</option>
+                  <option value="maid">Maid</option>
+                  <option value="general" selected>General</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="field">
+                <label>Paid By</label>
+                <select id="expPaidBy"></select>
+              </div>
+              <div class="field">
+                <label>Split Type</label>
+                <select id="expSplitType" onchange="renderCustomSplitInputs()">
+                  <option value="equal">Equal</option>
+                  <option value="custom">Custom Amounts</option>
+                  <option value="percent">Percentage (%)</option>
+                </select>
+              </div>
+            </div>
+            <div id="customSplitContainer" class="hidden" style="margin-bottom:12px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg);"></div>
+            <div class="field">
+              <label>Description (optional)</label>
+              <input type="text" id="expDesc" placeholder="Notes..." />
+            </div>
+            <div class="field" id="billUploadField">
+              <label>Bill Receipt (optional, equal split)</label>
+              <input type="file" id="expBill" accept=".png,.jpg,.jpeg,.gif,.pdf,.webp" />
+            </div>
+            <button class="btn-primary" type="submit" style="width:100%;">Add Expense</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>
+            Recent Expenses
+            <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="loadDashboardData()">Refresh</button>
+          </h2>
+          <div id="expensesList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB: BALANCES & SETTLE -->
+      <div id="tabBalances" class="hidden grid-2">
+        <div class="card">
+          <h2>Who Owes Whom (Suggested)</h2>
+          <div id="suggestionsList" class="list" style="margin-bottom:18px;"></div>
+
+          <h2 style="margin-top:10px;">Flatmate Net Balances</h2>
+          <div id="balancesList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Record a Settlement</h2>
+          <form onsubmit="handleCreateSettlement(event)" style="margin-bottom:20px;">
+            <div class="field">
+              <label>Pay To</label>
+              <select id="settlePayee" required></select>
+            </div>
+            <div class="field">
+              <label>Amount (₹)</label>
+              <input type="number" step="0.01" min="0.01" id="settleAmount" placeholder="500" required />
+            </div>
+            <div class="field">
+              <label>Note (optional)</label>
+              <input type="text" id="settleNote" placeholder="UPI / Cash" />
+            </div>
+            <button class="btn-primary" type="submit" style="width:100%;">Record Payment</button>
+          </form>
+
+          <h2>Settlement History</h2>
+          <div id="settlementsList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB: MEMBERS -->
+      <div id="tabMembers" class="hidden">
+        <div class="card">
+          <h2>Flat Members</h2>
+          <div id="membersList" class="list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const TOKEN_KEY = "rentsplit_jwt";
+    let state = {
+      token: localStorage.getItem(TOKEN_KEY) || null,
+      user: null,
+      flat: null,
+      members: [],
+      expenses: [],
+      balances: [],
+      suggestions: [],
+      settlements: []
+    };
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (isErr ? "err" : "ok");
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    async function api(path, options = {}) {
+      const headers = options.headers ? { ...options.headers } : {};
+      if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+      if (!(options.body instanceof FormData) && options.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById("tabLoginBtn").classList.toggle("active", tab === "login");
+      document.getElementById("tabRegBtn").classList.toggle("active", tab === "register");
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+      setAuthError("");
+    }
+
+    function setAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      if (!msg) {
+        box.textContent = "";
+        box.classList.add("hidden");
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function switchDashTab(tab, btn) {
+      document.querySelectorAll("#dashboardSection .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tabExpenses").classList.toggle("hidden", tab !== "expenses");
+      document.getElementById("tabBalances").classList.toggle("hidden", tab !== "balances");
+      document.getElementById("tabMembers").classList.toggle("hidden", tab !== "members");
+    }
+
+    async function checkHealth() {
+      const badge = document.getElementById("apiStatus");
+      try {
+        const data = await api("/api/health");
+        badge.innerHTML = `API: <strong>${data.status}</strong>`;
+      } catch {
+        badge.textContent = "API Offline";
+      }
+    }
+
+    async function initApp() {
+      await checkHealth();
+      if (!state.token) {
+        renderView("auth");
+        return;
+      }
+      try {
+        const me = await api("/api/auth/me");
+        state.user = me.user;
+        await loadFlatOrSetup();
+      } catch {
+        logout(false);
+      }
+    }
+
+    async function loadFlatOrSetup() {
+      document.getElementById("userNameBadge").textContent = state.user.name;
+      if (!state.user.flat_id) {
+        state.flat = null;
+        renderView("noFlat");
+        return;
+      }
+      try {
+        const res = await api("/api/flats/my");
+        state.flat = res.flat;
+        state.members = res.flat.members || [];
+        renderView("dashboard");
+        await loadDashboardData();
+      } catch {
+        renderView("noFlat");
+      }
+    }
+
+    function renderView(view) {
+      document.getElementById("authSection").classList.toggle("hidden", view !== "auth");
+      document.getElementById("noFlatSection").classList.toggle("hidden", view !== "noFlat");
+      document.getElementById("dashboardSection").classList.toggle("hidden", view !== "dashboard");
+      document.getElementById("authUserControls").classList.toggle("hidden", view === "auth");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      setAuthError("");
+      try {
+        const data = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value
+          })
+        });
+        state.token = data.access_token;
+        state.user = data.user;
+        localStorage.setItem(TOKEN_KEY, state.token);
+        showToast("Logged in!");
+        await loadFlatOrSetup();
+      } catch (err) {
+        const msg = err.message.includes("Invalid email")
+          ? `${err.message}. Pehle "Register" tab par jaakar account banayein.`
+          : err.message;
+        setAuthError(msg);
+        showToast(msg, true);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      setAuthError("");
+      try {
+        const data = await api("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("regName").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            phone: document.getElementById("regPhone").value.trim(),
+            password: document.getElementById("regPassword").value
+          })
+        });
+        state.token = data.access_token;
+        state.user = data.user;
+        localStorage.setItem(TOKEN_KEY, state.token);
+        showToast("Account created!");
+        await loadFlatOrSetup();
+      } catch (err) {
+        setAuthError(err.message);
+        showToast(err.message, true);
+      }
+    }
+
+    function logout(notify = true) {
+      state.token = null;
+      state.user = null;
+      state.flat = null;
+      localStorage.removeItem(TOKEN_KEY);
+      renderView("auth");
+      if (notify) showToast("Logged out");
+    }
+
+    async function handleCreateFlat(e) {
+      e.preventDefault();
+      try {
+        const res = await api("/api/flats", {
+          method: "POST",
+          body: JSON.stringify({ name: document.getElementById("newFlatName").value.trim() })
+        });
+        state.user.flat_id = res.flat.id;
+        showToast(`Flat created! Invite code: ${res.flat.invite_code}`);
+        await loadFlatOrSetup();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function handleJoinFlat(e) {
+      e.preventDefault();
+      try {
+        const code = document.getElementById("joinInviteCode").value.trim().toUpperCase();
+        const res = await api("/api/flats/join", {
+          method: "POST",
+          body: JSON.stringify({ invite_code: code })
+        });
+        state.user.flat_id = res.flat.id;
+        showToast(res.message || "Joined flat!");
+        await loadFlatOrSetup();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function handleLeaveFlat() {
+      if (!confirm("Leave this flat?")) return;
+      try {
+        await api("/api/flats/leave", { method: "POST" });
+        state.user.flat_id = null;
+        showToast("Left flat");
+        await loadFlatOrSetup();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function copyInviteCode() {
+      const code = state.flat?.invite_code || "";
+      navigator.clipboard?.writeText(code);
+      showToast(`Copied invite code: ${code}`);
+    }
+
+    async function loadDashboardData() {
+      if (!state.flat) return;
+      document.getElementById("flatNameTitle").textContent = state.flat.name;
+      document.getElementById("flatInviteCode").textContent = state.flat.invite_code;
+      document.getElementById("flatMemberCount").textContent = state.members.length;
+
+      populateMemberSelects();
+
+      const [expRes, balRes, sugRes, setRes] = await Promise.all([
+        api("/api/expenses?per_page=50"),
+        api("/api/expenses/summary"),
+        api("/api/settlements/suggested"),
+        api("/api/settlements?per_page=50")
+      ]);
+
+      state.expenses = expRes.expenses || [];
+      state.balances = balRes.balances || [];
+      state.suggestions = sugRes.suggestions || [];
+      state.settlements = setRes.settlements || [];
+
+      renderStats();
+      renderExpenses();
+      renderBalancesAndSuggestions();
+      renderSettlements();
+      renderMembers();
+    }
+
+    function memberNameById(id) {
+      const m = state.members.find(x => x.id === id);
+      return m ? m.name : `User #${id}`;
+    }
+
+    function populateMemberSelects() {
+      const paidBy = document.getElementById("expPaidBy");
+      paidBy.innerHTML = state.members.map(m =>
+        `<option value="${m.id}" ${m.id === state.user.id ? "selected" : ""}>${escapeHtml(m.name)}</option>`
+      ).join("");
+
+      const payee = document.getElementById("settlePayee");
+      const others = state.members.filter(m => m.id !== state.user.id);
+      payee.innerHTML = others.length
+        ? others.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join("")
+        : `<option value="">No other flatmates yet</option>`;
+      renderCustomSplitInputs();
+    }
+
+    function renderCustomSplitInputs() {
+      const type = document.getElementById("expSplitType").value;
+      const box = document.getElementById("customSplitContainer");
+      const billBox = document.getElementById("billUploadField");
+
+      if (type === "equal") {
+        box.classList.add("hidden");
+        billBox.classList.remove("hidden");
+        return;
+      }
+
+      billBox.classList.add("hidden");
+      box.classList.remove("hidden");
+      const unit = type === "percent" ? "%" : "₹";
+      box.innerHTML = `<div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Enter ${type === "percent" ? "percentage (total 100%)" : "exact amount"} per member:</div>` +
+        state.members.map(m => `
+          <div class="split-row">
+            <span>${escapeHtml(m.name)}</span>
+            <input type="number" step="0.01" min="0" data-split-uid="${m.id}" placeholder="${unit}" />
+          </div>
+        `).join("");
+    }
+
+    function renderStats() {
+      const meBal = state.balances.find(b => b.user_id === state.user.id)?.balance || 0;
+      const balEl = document.getElementById("myBalanceVal");
+      balEl.textContent = `${meBal >= 0 ? "+" : "-"}₹${Math.abs(meBal).toFixed(2)}`;
+      balEl.className = "stat-val " + (meBal > 0.01 ? "positive" : meBal < -0.01 ? "negative" : "neutral");
+
+      const total = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      document.getElementById("totalExpensesVal").textContent = `₹${total.toFixed(2)}`;
+      document.getElementById("pendingTransfersCount").textContent = state.suggestions.length;
+    }
+
+    function renderExpenses() {
+      const el = document.getElementById("expensesList");
+      if (!state.expenses.length) {
+        el.innerHTML = `<div class="empty">No expenses logged yet. Add your first expense!</div>`;
+        return;
+      }
+      el.innerHTML = state.expenses.map(exp => {
+        const canDelete = exp.paid_by_id === state.user.id || state.flat.created_by_id === state.user.id;
+        const billLink = exp.bill_url ? ` · <a class="link" href="${escapeHtml(exp.bill_url)}" target="_blank">View Bill</a>` : "";
+        return `
+          <div class="list-item">
+            <div>
+              <div style="font-weight:600;">${escapeHtml(exp.title)} <span class="badge">${escapeHtml(exp.category || "general")}</span></div>
+              <div class="item-meta">Paid by ${escapeHtml(memberNameById(exp.paid_by_id))} · Split: ${escapeHtml(exp.split_type)}${billLink}</div>
+              ${exp.description ? `<div class="item-meta">${escapeHtml(exp.description)}</div>` : ""}
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <strong>₹${Number(exp.amount).toFixed(2)}</strong>
+              ${canDelete ? `<button class="btn-danger" onclick="deleteExpense(${exp.id})">Delete</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBalancesAndSuggestions() {
+      const sugEl = document.getElementById("suggestionsList");
+      if (!state.suggestions.length) {
+        sugEl.innerHTML = `<div class="empty">All settled up! No pending dues.</div>`;
+      } else {
+        sugEl.innerHTML = state.suggestions.map(s => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(s.from_user_name)}</strong> owes <strong>${escapeHtml(s.to_user_name)}</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong class="positive">₹${Number(s.amount).toFixed(2)}</strong>
+              ${s.from_user_id === state.user.id ? `<button class="btn-primary" style="padding:5px 10px; font-size:12px;" onclick="quickSettle(${s.to_user_id}, ${s.amount})">Settle</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const balEl = document.getElementById("balancesList");
+      balEl.innerHTML = state.balances.map(b => {
+        const cls = b.balance > 0.01 ? "positive" : b.balance < -0.01 ? "negative" : "neutral";
+        const label = b.balance > 0.01 ? "gets back" : b.balance < -0.01 ? "owes" : "settled";
+        return `
+          <div class="list-item">
+            <div>${escapeHtml(b.user_name)} <span class="item-meta">(${label})</span></div>
+            <strong class="${cls}">${b.balance >= 0 ? "+" : "-"}₹${Math.abs(b.balance).toFixed(2)}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSettlements() {
+      const el = document.getElementById("settlementsList");
+      if (!state.settlements.length) {
+        el.innerHTML = `<div class="empty">No settlements recorded yet.</div>`;
+        return;
+      }
+      el.innerHTML = state.settlements.map(s => {
+        const canDelete = s.payer_id === state.user.id || state.flat.created_by_id === state.user.id;
+        return `
+          <div class="list-item">
+            <div>
+              <div><strong>${escapeHtml(s.payer_name || "Someone")}</strong> paid <strong>${escapeHtml(s.payee_name || "Someone")}</strong></div>
+              ${s.note ? `<div class="item-meta">${escapeHtml(s.note)}</div>` : ""}
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <strong>₹${Number(s.amount).toFixed(2)}</strong>
+              ${canDelete ? `<button class="btn-danger" onclick="deleteSettlement(${s.id})">Delete</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMembers() {
+      const el = document.getElementById("membersList");
+      el.innerHTML = state.members.map(m => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(m.name)}</strong> ${m.id === state.flat.created_by_id ? '<span class="badge">Creator</span>' : ''}
+            <div class="item-meta">${escapeHtml(m.email)}${m.phone ? " · " + escapeHtml(m.phone) : ""}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function handleAddExpense(e) {
+      e.preventDefault();
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const category = document.getElementById("expCategory").value;
+      const paid_by_id = parseInt(document.getElementById("expPaidBy").value, 10);
+      const split_type = document.getElementById("expSplitType").value;
+      const description = document.getElementById("expDesc").value.trim();
+      const billInput = document.getElementById("expBill");
+
+      try {
+        if (split_type === "equal" && billInput.files.length > 0) {
+          const fd = new FormData();
+          fd.append("title", title);
+          fd.append("amount", amount);
+          fd.append("category", category);
+          fd.append("paid_by_id", paid_by_id);
+          fd.append("split_type", "equal");
+          if (description) fd.append("description", description);
+          fd.append("bill", billInput.files[0]);
+          await api("/api/expenses", { method: "POST", body: fd });
+        } else {
+          const payload = { title, amount, category, paid_by_id, split_type, description };
+          if (split_type !== "equal") {
+            const inputs = document.querySelectorAll("#customSplitContainer input[data-split-uid]");
+            payload.splits = Array.from(inputs).map(inp => {
+              const val = parseFloat(inp.value || "0");
+              return split_type === "percent"
+                ? { user_id: parseInt(inp.dataset.splitUid, 10), percent: val }
+                : { user_id: parseInt(inp.dataset.splitUid, 10), amount: val };
+            });
+          }
+          await api("/api/expenses", { method: "POST", body: JSON.stringify(payload) });
+        }
+        e.target.reset();
+        renderCustomSplitInputs();
+        showToast("Expense added!");
+        await loadDashboardData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteExpense(id) {
+      try {
+        await api(`/api/expenses/${id}`, { method: "DELETE" });
+        showToast("Expense deleted");
+        await loadDashboardData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function quickSettle(payeeId, amount) {
+      document.getElementById("settlePayee").value = payeeId;
+      document.getElementById("settleAmount").value = amount;
+      document.getElementById("settleAmount").focus();
+    }
+
+    async function handleCreateSettlement(e) {
+      e.preventDefault();
+      try {
+        const payee_id = parseInt(document.getElementById("settlePayee").value, 10);
+        const amount = parseFloat(document.getElementById("settleAmount").value);
+        const note = document.getElementById("settleNote").value.trim();
+        await api("/api/settlements", {
+          method: "POST",
+          body: JSON.stringify({ payee_id, amount, note })
+        });
+        e.target.reset();
+        showToast("Settlement recorded!");
+        await loadDashboardData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteSettlement(id) {
+      try {
+        await api(`/api/settlements/${id}`, { method: "DELETE" });
+        showToast("Settlement deleted");
+        await loadDashboardData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
